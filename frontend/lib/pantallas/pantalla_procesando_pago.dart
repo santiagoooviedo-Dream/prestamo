@@ -5,7 +5,11 @@ import '../nucleo/colores_app.dart';
 import '../widgets/comunes/aviso_seguridad.dart';
 import 'pantalla_pago_exitoso.dart';
 
-/// Procesa el pago real contra POST /pagos
+/// Pantalla de procesamiento de pago.
+///
+/// La marca definitiva de la cuota como pagada solo la puede hacer el
+/// administrador (POST /pagos con rol admin). Si un usuario llega aquí,
+/// el backend responderá 403 y se muestra el error.
 class PantallaProcesandoPago extends StatefulWidget {
   final int? idPrestamo;
   final int? idCuota;
@@ -47,6 +51,7 @@ class _PantallaProcesandoPagoState extends State<PantallaProcesandoPago> {
     }
 
     try {
+      // Solo el administrador puede completar este registro en el backend.
       await ApiService.registrarPago(
         idPrestamo: idP,
         idCuota: idC,
@@ -69,10 +74,21 @@ class _PantallaProcesandoPagoState extends State<PantallaProcesandoPago> {
         ),
       );
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.mensaje);
+      if (mounted) {
+        final msg = e.mensaje;
+        final esPermiso = msg.toLowerCase().contains('administrador') ||
+            msg.toLowerCase().contains('permiso');
+        setState(() {
+          _error = esPermiso
+              ? 'El pago debe ser validado por un administrador. '
+                  'Si ya subiste el comprobante, espera la confirmación en el chat de soporte.'
+              : msg;
+        });
+      }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'No se pudo registrar el pago. Intenta de nuevo.');
+        setState(() =>
+            _error = 'No se pudo registrar el pago. Intenta de nuevo.');
       }
     }
   }
@@ -91,77 +107,50 @@ class _PantallaProcesandoPagoState extends State<PantallaProcesandoPago> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Préstamos',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: ColoresApp.primario,
-                  ),
-                ),
                 Text(
                   'PAGOS / VALIDACIÓN',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: ColoresApp.textoContexto,
-                    letterSpacing: 0.3,
+                    color: ColoresApp.textoPrincipal.withValues(alpha: 0.7),
                   ),
                 ),
               ],
             ),
-            const Spacer(flex: 2),
-            if (_error == null)
-              Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  color: ColoresApp.fondoInicio,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: ColoresApp.chipAzul, width: 6),
+            const Spacer(),
+            if (_error == null) ...[
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(
+                'Procesando validación del pago…',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: ColoresApp.textoPrincipal,
                 ),
-                child: const Padding(
-                  padding: EdgeInsets.all(28),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3.5,
-                    color: ColoresApp.primario,
-                  ),
-                ),
-              )
-            else
-              const Icon(Icons.error_outline, size: 72, color: ColoresApp.error),
-            const SizedBox(height: 28),
-            Text(
-              _error == null ? 'Procesando pago...' : 'No se pudo completar',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w600,
-                color: ColoresApp.textoPrincipal,
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              _error ?? 'Estamos validando tu transacción.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, color: ColoresApp.textoSecundario),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 24),
+            ] else ...[
+              Icon(Icons.info_outline, size: 48, color: ColoresApp.primario),
+              const SizedBox(height: 16),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: ColoresApp.textoPrincipal,
+                ),
+              ),
+              const SizedBox(height: 20),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Volver'),
               ),
-              TextButton(
-                onPressed: () {
-                  setState(() => _error = null);
-                  _procesar();
-                },
-                child: const Text('Reintentar'),
-              ),
             ],
-            const Spacer(flex: 3),
-            const AvisoSeguridad(texto: 'Por favor, no cierres la aplicación.'),
+            const Spacer(),
+            const AvisoSeguridad(
+              texto:
+                  'La validación final del pago la realiza el administrador.',
+            ),
           ],
         ),
       ),

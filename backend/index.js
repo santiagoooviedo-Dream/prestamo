@@ -77,23 +77,8 @@ app.get('/', (req, res) => {
     });
 });
 
-//ruta temporal para consultar los usuarios
-app.get('/usuarios', async (req, res) => {
+// La lista de usuarios queda solo por rutas autenticadas en usuarioRoutes (no se expone sin token).
 
-    const { data, error } = await supabase
-        .from('usuarios')
-        .select('*');
-
-    //si ocurre un error
-    if (error) {
-        return res.status(500).json({
-            error: error.message
-        });
-    }
-
-    //enviamos los usuarios
-res.json(data);
-});
 
 //obtenemos el puerto desde .env
 const PORT = process.env.PORT || 3000;

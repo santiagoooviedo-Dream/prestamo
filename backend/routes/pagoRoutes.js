@@ -8,8 +8,8 @@ import {
     subirComprobante
 } from '../controllers/pagoController.js';
 
-// Importamos el middleware para verificar el token
-import { verificarToken } from '../middleware/authMiddleware.js';
+// Token obligatorio; validar/marcar pagado solo administrador
+import { verificarToken, verificarAdmin } from '../middleware/authMiddleware.js';
 
 // Importamos multer/cloudinary para subir imágenes
 import { upload } from '../config/cloudinary.js';
@@ -17,35 +17,25 @@ import { upload } from '../config/cloudinary.js';
 // Creamos el router
 const router = express.Router();
 
+// Movimientos del usuario autenticado
 router.get('/movimientos',
     verificarToken,
     obtenerMisMovimientos
 );
 
-// Subir comprobante Nequi (multipart field: comprobante)
+// Subir comprobante Nequi (usuario autenticado). No marca la cuota como pagada.
 router.post('/comprobante',
     verificarToken,
     upload.single('comprobante'),
     subirComprobante
-// http://localhost:3000/pagos/comprobante  POST
-// Header: Authorization Bearer <token>
-// Body: form-data, key "comprobante" = archivo imagen
 );
 
-// Ruta para registrar un nuevo pago
+// Registrar / validar pago: SOLO administrador.
+// El usuario no puede marcar su propia cuota como pagada.
 router.post('/',
     verificarToken,
+    verificarAdmin,
     registrarPago
-// http://localhost:3000/pagos  POST
-//
-//    "id_prestamos": 1,
-//    "id_cuota": 2,
-//     "monto": 100000,
-//     "metodo_pago": "transferencia"
-//
-// Esta ruta permite registrar un pago de un préstamo.
-// El usuario debe iniciar sesión porque la ruta utiliza verificarToken.
 );
 
-// Exportamos el router para utilizarlo en index.js
 export default router;

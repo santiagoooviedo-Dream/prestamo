@@ -979,3 +979,27 @@ export const eliminarCuentaUsuario = async (req, res) => {
         });
     }
 };
+
+
+// Listar todos los usuarios para el panel de administrador
+export const listarUsuariosAdmin = async (req, res) => {
+    try {
+        const { listarUsuarios } = await import('../models/usuarioModel.js');
+        const { data, error } = await listarUsuarios();
+
+        if (error) {
+            return res.status(500).json({
+                mensaje: 'Error al consultar los usuarios',
+                error: error.message
+            });
+        }
+
+        // Respuesta en arreglo (el frontend admin acepta List directo)
+        return res.status(200).json(data || []);
+    } catch (error) {
+        return res.status(500).json({
+            mensaje: 'Error al listar usuarios',
+            error: error.message
+        });
+    }
+};

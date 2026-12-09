@@ -158,3 +158,14 @@ export const eliminarUsuarioPorId = async (id_usuario) => {
     });
     return { data, error };
 };
+
+
+// Listar usuarios (panel admin). No incluye hash de contraseña en el select.
+export const listarUsuarios = async () => {
+    const { data, error } = await supabase
+        .from('usuarios')
+        .select('id_usuario, nombre, apellido, correo, telefono, cedula, rol, foto, isVerified')
+        .order('id_usuario', { ascending: true });
+
+    return { data, error };
+};

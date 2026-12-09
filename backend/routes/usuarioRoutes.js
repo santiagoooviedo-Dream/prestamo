@@ -1,9 +1,9 @@
 //importamos express para crear las rutas
 import express from 'express';
 //importamos la funcion registrarUsuario del controller usuarioController
-import { registrarUsuario, loginUsuario, cambiarContraseñaUsuario, cambiarCorreoUsuario, verificarCambioCorreoUsuario, solicitarCodigoRecuperacion, verificarCodigoRecuperacion, recuperarContrasena, cambiarFotoUsuario, solicitarRegistro, verificarRegistro, reenviarCodigoRegistro, obtenerPerfilUsuario, eliminarCuentaUsuario } from '../controllers/usuarioController.js';
+import { registrarUsuario, loginUsuario, cambiarContraseñaUsuario, cambiarCorreoUsuario, verificarCambioCorreoUsuario, solicitarCodigoRecuperacion, verificarCodigoRecuperacion, recuperarContrasena, cambiarFotoUsuario, solicitarRegistro, verificarRegistro, reenviarCodigoRegistro, obtenerPerfilUsuario, eliminarCuentaUsuario, listarUsuariosAdmin } from '../controllers/usuarioController.js';
 //importamos la funcion verificarToken del middleware authMiddleware
-import { verificarToken } from '../middleware/authMiddleware.js';
+import { verificarToken, verificarAdmin } from '../middleware/authMiddleware.js';
 //importamos la funcion upload del config cloudinary
 import { upload } from '../config/cloudinary.js';
 //creamos un router para las rutas de usuario
@@ -129,6 +129,9 @@ router.post('/registrar/reenviar-codigo',
     reenviarCodigoRegistro
 );
 //ruta protegida que requiere un token valido para acceder
+// Listado general queda en index.js GET /usuarios (version que ya funcionaba en exposicion)
+// router.get('/', verificarToken, verificarAdmin, listarUsuariosAdmin);
+
 router.get('/perfil', verificarToken, obtenerPerfilUsuario);
 
 // Eliminar cuenta del usuario autenticado

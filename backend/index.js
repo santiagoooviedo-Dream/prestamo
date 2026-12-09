@@ -36,56 +36,63 @@ app.use(cors());
 //permite recibir datos en formato JSON
 app.use(express.json());
 
-//agregamos las rutas de usuario al servidor
+// Listado de usuarios para el panel admin (version que ya funcionaba)
+app.get('/usuarios', async (req, res) => {
+    const { data, error } = await supabase
+        .from('usuarios')
+        .select('id_usuario, nombre, apellido, correo, telefono, cedula, rol, foto, isVerified');
+
+    if (error) {
+        return res.status(500).json({
+            error: error.message
+        });
+    }
+
+    res.json(data);
+});
+
+// Rutas de usuario (login, registro, perfil, etc.)
 app.use('/usuarios', usuarioRoutes);
 
-//agregamos las rutas de solicitudes
+// Rutas de solicitudes
 app.use('/solicitudes', solicitudRoutes);
 
-//agregamos las rutas de prestamos
+// Rutas de prestamos
 app.use('/prestamos', prestamoRoutes);
 
-//agregamos las rutas de pagos
+// Rutas de pagos
 app.use('/pagos', pagoRoutes);
 
-//agregamos las rutas de notificaciones
+// Rutas de notificaciones
 app.use('/notificaciones', notificacionRoutes);
 
-//agregamos las ruta de conversaciones
-app.use('/conversaciones',conversacionRoutes)
-
-// Montando las rutas de la API
+// Rutas de conversaciones
+app.use('/conversaciones', conversacionRoutes);
 
 // Politica de privacidad publica (Play Store)
 app.get('/privacidad', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'privacidad.html'));
 });
 
-//politicas de eliminacion de cuenta (Play Store)
+// Politicas de eliminacion de cuenta (Play Store)
 app.get('/eliminar-cuenta', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'eliminar-cuenta.html'));
+    res.sendFile(path.join(__dirname, 'public', 'eliminar-cuenta.html'));
 });
 
 app.get('/health', (req, res) => {
-  res.status(200).send('OK');
+    res.status(200).send('OK');
 });
 
-//ruta principal para comprobar que el backend funciona
+// Ruta principal para comprobar que el backend funciona
 app.get('/', (req, res) => {
     res.json({
         mensaje: 'Backend funcionando correctamente'
     });
 });
 
-// La lista de usuarios queda solo por rutas autenticadas en usuarioRoutes (no se expone sin token).
-
-
-//obtenemos el puerto desde .env
+// Puerto
 const PORT = process.env.PORT || 3000;
 
-//iniciamos el servidor
 app.listen(PORT, () => {
     console.log(`Servidor funcionando en http://localhost:${PORT}`);
 });
-// https://jlombanar.github.io/adso_3169657/
-
